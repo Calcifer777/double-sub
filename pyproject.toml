@@ -1,0 +1,17 @@
+[project]
+name = "double-sub"
+version = "0.1.0"
+description = "Merge two subtitle tracks in MKV files into a stacked double-sub ASS track"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pysubs2>=1.8.1",
+    "typer[all]>=0.26.6",
+]
+
+[project.scripts]
+double-sub = "double_sub.cli:main_entry"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
