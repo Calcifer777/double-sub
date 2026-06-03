@@ -15,6 +15,13 @@ def _clean_text(text: str) -> str:
     return re.sub(r'\{([^}]*)\}', _clean_block, text)
 
 
+def _source_font(subs: pysubs2.SSAFile, fallback: str = "Arial") -> str:
+    for name in ("Default", "default"):
+        if name in subs.styles and subs.styles[name].fontname:
+            return subs.styles[name].fontname
+    return fallback
+
+
 def merge(
     bottom_path: Path,
     above_path: Path,
@@ -39,7 +46,7 @@ def merge(
     margin_above = margin_bottom + int(font_size * 1.5)
 
     bottom_style = pysubs2.SSAStyle()
-    bottom_style.fontname = "Arial"
+    bottom_style.fontname = _source_font(subs_bottom)
     bottom_style.fontsize = font_size
     bottom_style.primarycolor = pysubs2.Color(255, 255, 255, 0)
     bottom_style.outlinecolor = pysubs2.Color(0, 0, 0, 0)
@@ -50,7 +57,7 @@ def merge(
     bottom_style.marginv = margin_bottom
 
     above_style = pysubs2.SSAStyle()
-    above_style.fontname = "Arial"
+    above_style.fontname = _source_font(subs_above)
     above_style.fontsize = font_size
     above_style.primarycolor = pysubs2.Color(255, 255, 255, 0)
     above_style.outlinecolor = pysubs2.Color(0, 0, 0, 0)

@@ -71,6 +71,7 @@ def _process_file(
     mkv_path: Path,
     bottom_label: str,
     above_label: str,
+    force: bool = False,
 ) -> bool:
     """Process one MKV file in place. Returns True on success."""
     try:
@@ -79,7 +80,7 @@ def _process_file(
         console.print(f"  [red]Inspection failed:[/red] {e.stderr.strip() or e}\n")
         return False
 
-    if info.already_merged:
+    if info.already_merged and not force:
         console.print("  [yellow]Already has a merged subtitle track — skipping[/yellow]\n")
         return False
 
@@ -140,6 +141,7 @@ def _process_file(
 @app.command()
 def main(
     folder: Path = typer.Argument(..., help="Folder to scan recursively for MKV files"),
+    force: bool = typer.Option(False, "--force", "-f", help="Re-process files that already have a merged subtitle track"),
 ) -> None:
     """Scan MKV files and merge two subtitle tracks into a stacked double-sub ASS track.
 
@@ -191,7 +193,7 @@ def main(
     processed = skipped = 0
     for mkv_path in mkv_files:
         console.rule(f"[bold]{mkv_path.name}[/bold]")
-        if _process_file(mkv_path, bottom_label, above_label):
+        if _process_file(mkv_path, bottom_label, above_label, force=force):
             processed += 1
         else:
             skipped += 1
